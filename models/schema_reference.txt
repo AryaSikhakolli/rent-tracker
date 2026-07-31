@@ -1,0 +1,52 @@
+══════════════════════════════════════════════════════════
+RENT TRACKER — MongoDB Schema Reference
+══════════════════════════════════════════════════════════
+
+Collection: tenants
+─────────────────────────────────────────────────────────
+{
+  _id:            ObjectId,
+  house_number:   String,   // e.g. "A101"
+  tenant_name:    String,   // e.g. "Ramesh Kumar"
+  expected_rent:  Float,    // e.g. 10000.0
+  due_day:        Int,      // 1-31, day of month rent is due
+}
+
+Collection: payments
+─────────────────────────────────────────────────────────
+{
+  _id:        ObjectId,
+  tenant_id:  String,   // str(ObjectId) of tenant
+  month_key:  String,   // "YYYY-MM" e.g. "2026-06"
+  amount:     Float,    // e.g. 5000.0
+  date:       String,   // ISO date "2026-06-05"
+  note:       String,   // optional note
+}
+
+Collection: expenses
+─────────────────────────────────────────────────────────
+{
+  _id:             ObjectId,
+  expense_name:    String,   // e.g. "Electricity Bill"
+  expected_amount: Float,    // e.g. 2500.0
+  due_day:         Int,      // 1-31
+}
+
+Collection: expense_payments
+─────────────────────────────────────────────────────────
+{
+  _id:        ObjectId,
+  expense_id: String,   // str(ObjectId) of expense
+  month_key:  String,   // "YYYY-MM"
+  amount:     Float,
+  date:       String,   // ISO date
+  note:       String,   // optional note
+}
+
+Collection: push_subscriptions
+─────────────────────────────────────────────────────────
+{
+  _id:          ObjectId,
+  subscription: Object,   // Web Push subscription object from browser
+}
+══════════════════════════════════════════════════════════

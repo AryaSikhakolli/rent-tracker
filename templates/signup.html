@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/png" href="/static/icons/icon-192.png" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <link rel="stylesheet" href="/static/css/auth.css" />
+  <title>Sign Up - Rent Tracker</title>
+</head>
+<body class="auth-body">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <div class="auth-logo">RT</div>
+      <div>
+        <h1>Rent Tracker</h1>
+        <div class="subtitle">Create your account</div>
+      </div>
+    </div>
+
+    <form id="signup-form" class="auth-form">
+      <label for="name">Name</label>
+      <input type="text" id="name" name="name" required autocomplete="name" />
+
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" required autocomplete="email" />
+
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" required minlength="6" autocomplete="new-password" />
+
+      <div id="signup-error" class="auth-error"></div>
+
+      <button type="submit" id="signup-submit" class="auth-submit">Create Account</button>
+    </form>
+
+    <div class="auth-switch">
+      Already have an account? <a href="/login">Sign in</a>
+    </div>
+  </div>
+
+  <script src="/static/js/auth.js"></script>
+</body>
+</html>

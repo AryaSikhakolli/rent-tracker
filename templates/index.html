@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Rent Tracker - Professional landlord accounting application" />
+  <meta name="theme-color" content="#1a2332" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Rent Tracker" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="/static/icons/icon-192.png" />
+  <link rel="icon" type="image/png" href="/static/icons/icon-192.png" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <title>Rent Tracker</title>
+</head>
+<body>
+
+<!-- ── PWA Install Banner ──────────────────────────────────── -->
+<div id="install-banner">
+  <span>Install Rent Tracker on your device for quick access.</span>
+  <div style="display:flex;gap:0.5rem;">
+    <button id="install-btn">Install</button>
+    <button id="install-dismiss" style="background:transparent;border:1px solid #374151;color:#94a3b8;padding:0.3rem 0.8rem;border-radius:4px;font-size:0.8rem;cursor:pointer;">Dismiss</button>
+  </div>
+</div>
+
+<!-- ── App Header ──────────────────────────────────────────── -->
+<header id="app-header">
+  <div class="header-brand">
+    <div class="logo-mark">RT</div>
+    <div>
+      <h1>Rent Tracker</h1>
+      <div class="subtitle">Property Management Ledger</div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="btn-icon" onclick="window.notificationModule.openReminderModal()" title="View Reminders">
+      Reminders <span id="reminder-badge">0</span>
+    </button>
+    <button class="btn-icon" onclick="window.notificationModule.requestPushPermission()" title="Enable Notifications">
+      Notify
+    </button>
+    <button class="btn-icon" onclick="window.logoutUser()" title="Sign Out">
+      Sign Out
+    </button>
+  </div>
+</header>
+
+<!-- ── Tab Navigation ──────────────────────────────────────── -->
+<nav id="tab-nav">
+  <button class="tab-btn active" data-tab="credit">Credit</button>
+  <button class="tab-btn" data-tab="debit">Debit</button>
+</nav>
+
+<!-- ── Main Content ────────────────────────────────────────── -->
+<main id="main-content">
+
+  <!-- ══ CREDIT PANEL ══════════════════════════════════════ -->
+  <section id="panel-credit" class="section-panel active">
+
+    <!-- Summary bar -->
+    <div class="summary-bar">
+      <div class="summary-card s-expected">
+        <div class="s-label">Expected This Month</div>
+        <div class="s-value" id="credit-expected">Rs.0</div>
+      </div>
+      <div class="summary-card s-received">
+        <div class="s-label">Received This Month</div>
+        <div class="s-value" id="credit-received">Rs.0</div>
+      </div>
+      <div class="summary-card s-pending">
+        <div class="s-label">Pending This Month</div>
+        <div class="s-value" id="credit-pending">Rs.0</div>
+      </div>
+    </div>
+
+    <!-- Section heading + exports -->
+    <div class="section-heading">
+      <h2>Rent Received — Tenant Ledger</h2>
+      <div class="export-bar" style="margin-bottom:0;">
+        <button class="btn-export" onclick="window.exportModule.exportCredit()">
+          Export Credit (.xlsx)
+        </button>
+        <button class="btn-export" onclick="window.exportModule.exportComplete()">
+          Export Complete Report
+        </button>
+      </div>
+    </div>
+
+    <!-- Legend -->
+    <div class="legend">
+      <span class="legend-item"><span class="legend-dot green"></span>Paid in Full</span>
+      <span class="legend-item"><span class="legend-dot orange"></span>Partial Payment</span>
+      <span class="legend-item"><span class="legend-dot red"></span>No Payment</span>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <div class="search-wrap">
+        <span class="search-icon">&#128269;</span>
+        <input type="text" id="credit-search" placeholder="Search by house number or tenant name..."
+               oninput="window.creditModule.onSearch(this.value)" />
+      </div>
+      <div class="filter-group" id="credit-filter-group">
+        <button class="filter-btn active" data-filter="all"       onclick="window.creditModule.setFilter('all')">All</button>
+        <button class="filter-btn"        data-filter="pending"   onclick="window.creditModule.setFilter('pending')">Pending</button>
+        <button class="filter-btn"        data-filter="completed" onclick="window.creditModule.setFilter('completed')">Completed</button>
+      </div>
+      <button class="btn-primary" onclick="window.creditModule.openAddTenant()">+ Add Tenant</button>
+    </div>
+
+    <!-- Table -->
+    <div class="table-wrap">
+      <table id="credit-table">
+        <thead>
+          <tr>
+            <th>House No.</th>
+            <th>Tenant Name</th>
+            <th>Expected Rent</th>
+            <th id="credit-th-prev">Previous Month</th>
+            <th id="credit-th-curr">Current Month</th>
+            <th id="credit-th-next">Next Month</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="credit-tbody">
+          <tr class="loading-row"><td colspan="7"><span class="spinner"></span> Loading...</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+  </section>
+  <!-- ══ END CREDIT PANEL ══════════════════════════════════ -->
+
+
+  <!-- ══ DEBIT PANEL ═══════════════════════════════════════ -->
+  <section id="panel-debit" class="section-panel">
+
+    <!-- Summary bar -->
+    <div class="summary-bar">
+      <div class="summary-card s-expected">
+        <div class="s-label">Expected This Month</div>
+        <div class="s-value" id="debit-expected">Rs.0</div>
+      </div>
+      <div class="summary-card s-paid">
+        <div class="s-label">Paid This Month</div>
+        <div class="s-value" id="debit-paid">Rs.0</div>
+      </div>
+      <div class="summary-card s-pending">
+        <div class="s-label">Pending This Month</div>
+        <div class="s-value" id="debit-pending">Rs.0</div>
+      </div>
+    </div>
+
+    <!-- Section heading -->
+    <div class="section-heading">
+      <h2>Expenses Paid — Debit Ledger</h2>
+      <div class="export-bar" style="margin-bottom:0;">
+        <button class="btn-export" onclick="window.exportModule.exportDebit()">
+          Export Debit (.xlsx)
+        </button>
+      </div>
+    </div>
+
+    <!-- Legend -->
+    <div class="legend">
+      <span class="legend-item"><span class="legend-dot green"></span>Paid in Full</span>
+      <span class="legend-item"><span class="legend-dot orange"></span>Partial Payment</span>
+      <span class="legend-item"><span class="legend-dot red"></span>Not Paid</span>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <div class="search-wrap">
+        <span class="search-icon">&#128269;</span>
+        <input type="text" id="debit-search" placeholder="Search by expense name..."
+               oninput="window.debitModule.onSearch(this.value)" />
+      </div>
+      <div class="filter-group" id="debit-filter-group">
+        <button class="filter-btn active" data-filter="all"       onclick="window.debitModule.setFilter('all')">All</button>
+        <button class="filter-btn"        data-filter="pending"   onclick="window.debitModule.setFilter('pending')">Pending</button>
+        <button class="filter-btn"        data-filter="completed" onclick="window.debitModule.setFilter('completed')">Completed</button>
+      </div>
+      <button class="btn-primary" onclick="window.debitModule.openAddExpense()">+ Add Expense</button>
+    </div>
+
+    <!-- Table -->
+    <div class="table-wrap">
+      <table id="debit-table">
+        <thead>
+          <tr>
+            <th>Expense Name</th>
+            <th>Expected Amount</th>
+            <th>Previous Month</th>
+            <th>Current Month</th>
+            <th>Next Month</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="debit-tbody">
+          <tr class="loading-row"><td colspan="6"><span class="spinner"></span> Loading...</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+  </section>
+  <!-- ══ END DEBIT PANEL ═══════════════════════════════════ -->
+
+</main>
+
+<!-- ═══════════════════════════════════════════════════════════
+     MODALS
+═══════════════════════════════════════════════════════════ -->
+
+<!-- ── Add / Edit Tenant Modal ─────────────────────────────── -->
+<div class="modal-overlay" id="tenant-modal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 id="tenant-modal-title">Add Tenant</h2>
+      <button class="modal-close" onclick="window.APP.closeModal('tenant-modal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <form id="tenant-form" onsubmit="return false;">
+        <input type="hidden" id="tenant-id" />
+        <div class="form-row">
+          <div class="form-group">
+            <label for="tenant-house">House Number *</label>
+            <input type="text" id="tenant-house" placeholder="e.g. A101" required />
+          </div>
+          <div class="form-group">
+            <label for="tenant-name">Tenant Name *</label>
+            <input type="text" id="tenant-name" placeholder="e.g. Ramesh Kumar" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="tenant-rent">Expected Monthly Rent (Rs.) *</label>
+            <input type="number" id="tenant-rent" placeholder="e.g. 10000" min="1" required />
+          </div>
+          <div class="form-group">
+            <label for="tenant-due">Due Day of Month</label>
+            <input type="number" id="tenant-due" placeholder="e.g. 5" min="1" max="31" value="5" />
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-sm" onclick="window.APP.closeModal('tenant-modal')">Cancel</button>
+      <button class="btn-primary" onclick="window.creditModule.saveTenant()">Save Tenant</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Credit Payment Detail Modal ─────────────────────────── -->
+<div class="modal-overlay" id="payment-modal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 id="pm-title">Payment Details</h2>
+      <button class="modal-close" onclick="window.APP.closeModal('payment-modal')">&times;</button>
+    </div>
+    <div class="modal-body">
+
+      <div class="payment-info-header">
+        <div>
+          <div class="pih-label">Month</div>
+          <div class="pih-value" id="pm-month-label">—</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="pih-label">Expected Amount</div>
+          <div class="pih-value" id="pm-expected">Rs.0</div>
+        </div>
+      </div>
+
+      <div class="payment-list-title">Payment History</div>
+      <ul class="payment-list" id="pm-payment-list"></ul>
+
+      <div class="payment-total-row">
+        <span class="pt-label">Total Received</span>
+        <span class="pt-value" id="pm-total">Rs.0</span>
+      </div>
+
+      <div style="border-top:1px solid var(--border);padding-top:1rem;margin-top:0.5rem;">
+        <div class="payment-list-title">Add / Edit Payment</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="pm-pay-date">Date *</label>
+            <input type="date" id="pm-pay-date" />
+          </div>
+          <div class="form-group">
+            <label for="pm-pay-amount">Amount (Rs.) *</label>
+            <input type="number" id="pm-pay-amount" placeholder="e.g. 5000" min="1" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="pm-pay-note">Note (optional)</label>
+          <input type="text" id="pm-pay-note" placeholder="e.g. Cash payment" />
+        </div>
+        <button class="btn-primary" id="pm-save-btn" onclick="window.creditModule.savePayment()" style="width:100%;">Add Payment</button>
+      </div>
+
+    </div>
+    <div class="modal-footer">
+      <button class="btn-sm" onclick="window.APP.closeModal('payment-modal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Add / Edit Expense Modal ────────────────────────────── -->
+<div class="modal-overlay" id="expense-modal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 id="expense-modal-title">Add Expense</h2>
+      <button class="modal-close" onclick="window.APP.closeModal('expense-modal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <form id="expense-form" onsubmit="return false;">
+        <input type="hidden" id="expense-id" />
+        <div class="form-group">
+          <label for="expense-name">Expense Name *</label>
+          <input type="text" id="expense-name" placeholder="e.g. Electricity Bill" required />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="expense-amount">Expected Amount (Rs.) *</label>
+            <input type="number" id="expense-amount" placeholder="e.g. 2500" min="1" required />
+          </div>
+          <div class="form-group">
+            <label for="expense-due">Due Day of Month</label>
+            <input type="number" id="expense-due" placeholder="e.g. 10" min="1" max="31" value="10" />
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-sm" onclick="window.APP.closeModal('expense-modal')">Cancel</button>
+      <button class="btn-primary" onclick="window.debitModule.saveExpense()">Save Expense</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Debit Payment Detail Modal ───────────────────────────── -->
+<div class="modal-overlay" id="debit-payment-modal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 id="dpm-title">Payment Details</h2>
+      <button class="modal-close" onclick="window.APP.closeModal('debit-payment-modal')">&times;</button>
+    </div>
+    <div class="modal-body">
+
+      <div class="payment-info-header">
+        <div>
+          <div class="pih-label">Month</div>
+          <div class="pih-value" id="dpm-month-label">—</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="pih-label">Expected Amount</div>
+          <div class="pih-value" id="dpm-expected">Rs.0</div>
+        </div>
+      </div>
+
+      <div class="payment-list-title">Payment History</div>
+      <ul class="payment-list" id="dpm-payment-list"></ul>
+
+      <div class="payment-total-row">
+        <span class="pt-label">Total Paid</span>
+        <span class="pt-value" id="dpm-total">Rs.0</span>
+      </div>
+
+      <div style="border-top:1px solid var(--border);padding-top:1rem;margin-top:0.5rem;">
+        <div class="payment-list-title">Add / Edit Payment</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="dpm-pay-date">Date *</label>
+            <input type="date" id="dpm-pay-date" />
+          </div>
+          <div class="form-group">
+            <label for="dpm-pay-amount">Amount (Rs.) *</label>
+            <input type="number" id="dpm-pay-amount" placeholder="e.g. 2500" min="1" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="dpm-pay-note">Note (optional)</label>
+          <input type="text" id="dpm-pay-note" placeholder="e.g. Online transfer" />
+        </div>
+        <button class="btn-primary" id="dpm-save-btn" onclick="window.debitModule.savePayment()" style="width:100%;">Add Payment</button>
+      </div>
+
+    </div>
+    <div class="modal-footer">
+      <button class="btn-sm" onclick="window.APP.closeModal('debit-payment-modal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Reminders Modal ──────────────────────────────────────── -->
+<div class="modal-overlay" id="reminder-modal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2>Pending Payment Reminders</h2>
+      <button class="modal-close" onclick="window.APP.closeModal('reminder-modal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <ul class="reminder-list" id="reminder-list">
+        <li class="no-data">Loading...</li>
+      </ul>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-sm" onclick="window.APP.closeModal('reminder-modal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Toast Container ──────────────────────────────────────── -->
+<div id="toast-container"></div>
+
+<!-- ── Scripts ─────────────────────────────────────────────── -->
+<script src="/static/js/auth.js"></script>
+<script src="/static/js/dashboard.js"></script>
+<script src="/static/js/credit.js"></script>
+<script src="/static/js/debit.js"></script>
+<script src="/static/js/export.js"></script>
+<script src="/static/js/notifications.js"></script>
+<script src="/static/js/app.js"></script>
+<script src="/static/js/sw-register.js"></script>
+
+</body>
+</html>
